@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3 uid="uid://nnmv20up568r"]
+
+[ext_resource type="Texture2D" uid="uid://icmprn0kxjlo" path="res://tex/tiles.png" id="1_37kl0"]
+
+[sub_resource type="GDScript" id="GDScript_mf4mk"]
+script/source = "extends Node2D
+
+func _ready():
+	var map = JSON.parse_string(FileAccess.get_file_as_string(\"res://dat/map.json\"))
+	load_level(map[\"levels\"][0])
+
+func load_level(level):
+	$TileMapLayer.clear()
+	for tile in level[\"layerInstances\"][1][\"gridTiles\"]:
+		$TileMapLayer.set_cell(
+			Vector2i(tile[\"px\"][0]/16,
+					 tile[\"px\"][1]/16),
+			0,
+			Vector2i(tile[\"src\"][0]/16,
+					 tile[\"src\"][1]/16))
+	
+	for entity in level[\"layerInstances\"][0][\"entityInstances\"]:
+		print(entity[\"__identifier\"])
+		match entity[\"__identifier\"]:
+			\"Interactive\":
+				var ent = load(\"res://entity/interactive.tscn\").instantiate()
+				ent.set_size(entity[\"width\"], entity[\"height\"])
+				ent.add_user_script(entity[\"iid\"])
+				ent.position.x = entity[\"__worldX\"]
+				ent.position.y = entity[\"__worldY\"]
+				add_child(ent)
+			_:
+				push_error(\"Unknown type %s!\" % entity[\"__identifier\"])
+"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8uh7m"]
+texture = ExtResource("1_37kl0")
+0:0/0 = 0
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_6uqi0"]
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_8uh7m")
+
+[node name="Node2D" type="Node2D"]
+script = SubResource("GDScript_mf4mk")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_6uqi0")

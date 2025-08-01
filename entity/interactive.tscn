@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3 uid="uid://crea4k8qh8m0o"]
+
+[ext_resource type="Script" uid="uid://cs3m0ybptc0j4" path="res://entity/interactive.gd" id="1_uq2ju"]
+[ext_resource type="Script" uid="uid://bpcyeyegp613l" path="res://user_script.gd" id="2_wbqia"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kw2vm"]
+size = Vector2(16, 16)
+
+[node name="Interactive" type="Area2D"]
+script = ExtResource("1_uq2ju")
+
+[node name="CollisionBox" type="CollisionShape2D" parent="."]
+position = Vector2(8, 8)
+shape = SubResource("RectangleShape2D_kw2vm")
+
+[node name="UserScript" type="Node" parent="."]
+script = ExtResource("2_wbqia")
